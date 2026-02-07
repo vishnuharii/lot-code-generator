@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pizza Lot Code Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        #result {
+            font-size: 18px;
+            font-weight: bold;
+            color: green;
+            text-align: center;
+            margin-top: 10px;
+        }
+        #printBtn {
+            display: none;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Pizza Lot Code Generator</h2>
+
+    <label>Pizza Type</label>
+    <select id="pizza">
+        <option value="PP">Pepperoni</option>
+        <option value="CH">Cheese</option>
+        <option value="VG">Veggie</option>
+        <option value="BBQ">BBQ Chicken</option>
+    </select>
+
+    <label>Production Date</label>
+    <input type="date" id="date">
+
+    <label>Production Line</label>
+    <select id="line">
+        <option value="L1">Line 1</option>
+        <option value="L2">Line 2</option>
+        <option value="L3">Line 3</option>
+    </select>
+
+    <label>Shift</label>
+    <select id="shift">
+        <option value="S1">Shift 1 (Morning)</option>
+        <option value="S2">Shift 2 (Evening)</option>
+        <option value="S3">Shift 3 (Night)</option>
+    </select>
+
+    <label>Batch Number</label>
+    <input type="number" id="batch" placeholder="Enter batch number" min="1">
+
+    <button onclick="generateLotCode()">Generate Lot Code</button>
+
+    <div id="result"></div>
+
+    <button id="printBtn" onclick="printLotCode()">Print Lot Code</button>
+</div>
+
+<script>
+let currentLotCode = "";
+
+// Function to generate lot code
+function generateLotCode() {
+    const pizza = document.getElementById("pizza").value;
+    const dateInput = document.getElementById("date").value;
+    const line = document.getElementById("line").value;
+    const shift = document.getElementById("shift").value;
+
+    // Convert batch input to number
+    const batchRaw = document.getElementById("batch").value;
+    const batch = Number(batchRaw);
+
+    if (!dateInput || !batch || isNaN(batch) || batch <= 0) {
+        alert("Please select a valid date and enter a valid batch number (greater than 0).");
+        return;
+    }
+
+    // Parse date manually to avoid timezone issues
+    const [year, month, day] = dateInput.split('-');
+    const yy = year.slice(-2);
+    const mm = month;
+    const dd = day;
+    const formattedDate = yy + mm + dd;
+
+    // Pad batch number to 3 digits
+    const batchFormatted = batch.toString().padStart(3, '0');
+
+    // Build lot code
+    currentLotCode = `${pizza}-${formattedDate}-${line}-${shift}-B${batchFormatted}`;
+
+    // Show lot code
+    document.getElementById("result").innerText = "Lot Code: " + currentLotCode;
+
+    // Show print button
+    document.getElementById("printBtn").style.display = "block";
+}
+
+// Function to print the lot code
+function printLotCode() {
+    if (!currentLotCode) {
+        alert("Generate a lot code first");
+        return;
+    }
+
+    const printWindow = window.open('', '', 'width=400,height=300');
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Print Lot Code</title>
+            <style>
+                body {
+                    font-family: Arial;
+                    text-align: center;
+                    margin-top: 100px;
+                }
+                .code {
+                    font-size: 28px;
+                    font-weight: bold;
+                    border: 2px dashed black;
+                    padding: 20px;
+                    display: inline-block;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="code">${currentLotCode}</div>
+            <script>
+                window.onload = function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); }
+                }
+            <\/script>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+}
+</script>
+
+</body>
+</html>
